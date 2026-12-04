@@ -5,7 +5,7 @@
 
 /* GANTI DENGAN URL DEPLOYMENT APPS SCRIPT */
 const API_URL =
-  "https://script.google.com/macros/s/AKfycbwxIXtt__rsqEWPLFImnMqac7odmizRMCZwHYZNPXQj03Ws0De1tXBiOSa5J-nAtsYdxw/exec";
+  "https://script.google.com/macros/s/AKfycbzgcpEKW7FzJnmh9pyFbXbxxR98hDRrF3Fyde-NElf1yom2yoG438ycKvkvc7hHzUSN/exec";
 
 /* APPLICATION STATE */
 let adminToken = sessionStorage.getItem("qrverse_token") || "";
