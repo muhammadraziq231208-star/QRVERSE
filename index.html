@@ -1,0 +1,567 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <meta name="theme-color" content="#080D19">
+
+  <title>QRVERSE — Social Scanning Platform</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<!-- BACKGROUND -->
+<div class="ambient ambient-one"></div>
+<div class="ambient ambient-two"></div>
+
+<!-- LOGIN -->
+<section id="loginScreen" class="login-screen">
+
+  <div class="login-card">
+
+    <div class="brand-logo">Q<span>V</span></div>
+
+    <div class="login-tag">ADVANCED SCANNING PLATFORM</div>
+
+    <h1>Welcome Back</h1>
+
+    <p class="muted">
+      Masuk untuk melanjutkan ke QRVERSE.
+    </p>
+
+    <label>USERNAME</label>
+    <input id="loginUsername"
+      class="field"
+      placeholder="Masukkan username"
+      autocomplete="username">
+
+    <label>PASSWORD</label>
+    <input id="loginPassword"
+      class="field"
+      type="password"
+      placeholder="Masukkan password"
+      autocomplete="current-password"
+      onkeydown="if(event.key==='Enter') loginAdmin()">
+
+    <p id="loginError" class="error"></p>
+
+    <button class="primary-btn full" onclick="loginAdmin()">
+      <span>LOGIN TO QRVERSE</span>
+      <span>→</span>
+    </button>
+
+    <div class="login-footer">
+      QRVERSE • ADMIN EDITION
+    </div>
+
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" class="app hidden">
+
+  <!-- SIDEBAR DESKTOP -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">QV</div>
+      <div>
+        <strong>QRVERSE</strong>
+        <small>SCANNING PLATFORM</small>
+      </div>
+    </div>
+
+    <div class="side-label">WORKSPACE</div>
+
+    <button class="nav-link active" data-page="home">
+      <span>⌂</span> Overview
+    </button>
+
+    <button class="nav-link" data-page="scanner">
+      <span>⌗</span> QR Scanner
+    </button>
+
+    <button class="nav-link" data-page="activity">
+      <span>◷</span> Activity
+    </button>
+
+    <button class="nav-link" data-page="analytics">
+      <span>▥</span> Analytics
+    </button>
+
+    <div class="side-label">ACCOUNT</div>
+
+    <button class="nav-link" data-page="profile">
+      <span>◎</span> My Profile
+    </button>
+
+    <button class="nav-link" data-page="settings">
+      <span>⚙</span> Settings
+    </button>
+
+    <div class="sidebar-bottom">
+      <div class="admin-mini">
+        <div class="avatar">A</div>
+        <div>
+          <strong>Administrator</strong>
+          <small>Verified Admin</small>
+        </div>
+      </div>
+
+      <button class="logout-link" onclick="logoutAdmin()">
+        ↪ Logout
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <div>
+        <div class="eyebrow">QRVERSE / WORKSPACE</div>
+        <h2 id="pageTitle">Overview</h2>
+      </div>
+
+      <div class="top-actions">
+        <div class="online-status">
+          <span></span> SYSTEM ONLINE
+        </div>
+        <div class="avatar">A</div>
+      </div>
+
+    </header>
+
+    <!-- HOME -->
+    <section id="page-home" class="page active">
+
+      <div class="hero">
+        <div class="hero-content">
+          <div class="hero-label">✦ YOUR DIGITAL SCANNING HUB</div>
+
+          <h1>Scan smarter.<br>
+            <span>Move faster.</span>
+          </h1>
+
+          <p>
+            Kelola pemindaian QR Code, aktivitas, dan
+            informasi dalam satu platform modern.
+          </p>
+
+          <button class="primary-btn"
+            onclick="showPage('scanner')">
+            <span>START SCANNING</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <div class="hero-decoration">
+          <div class="scan-symbol">
+            <span>⌗</span>
+            <div class="scan-ring"></div>
+          </div>
+          <small>QRVERSE TECHNOLOGY</small>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <div>
+          <h3>Performance Overview</h3>
+          <p>Ringkasan aktivitas pemindaian.</p>
+        </div>
+        <span class="live-tag">LIVE DATA</span>
+      </div>
+
+      <div class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-icon blue">⌗</div>
+          <div class="stat-label">TOTAL SCANS</div>
+          <div class="stat-value" id="totalScans">0</div>
+          <small>Seluruh pemindaian</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon purple">◷</div>
+          <div class="stat-label">TODAY SCANS</div>
+          <div class="stat-value" id="todayScans">0</div>
+          <small>Pemindaian hari ini</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green">↗</div>
+          <div class="stat-label">URL DETECTED</div>
+          <div class="stat-value" id="urlScans">0</div>
+          <small>QR bertipe URL</small>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon orange">◉</div>
+          <div class="stat-label">OTHER DATA</div>
+          <div class="stat-value" id="otherScans">0</div>
+          <small>Jenis data lainnya</small>
+        </div>
+
+      </div>
+
+      <div class="content-grid">
+
+        <div class="panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Scanning Activity</h3>
+              <p>Data pemindaian terbaru.</p>
+            </div>
+            <span class="live-tag">RECENT</span>
+          </div>
+
+          <canvas id="activityChart"></canvas>
+        </div>
+
+        <div class="panel quick-panel">
+          <h3>Quick Actions</h3>
+
+          <button class="quick-action"
+            onclick="showPage('scanner')">
+            <span class="quick-icon blue">⌗</span>
+            <span>
+              <strong>Open Scanner</strong>
+              <small>Mulai pemindaian baru</small>
+            </span>
+            <b>→</b>
+          </button>
+
+          <button class="quick-action"
+            onclick="showPage('activity')">
+            <span class="quick-icon purple">◷</span>
+            <span>
+              <strong>Scan History</strong>
+              <small>Lihat aktivitas sebelumnya</small>
+            </span>
+            <b>→</b>
+          </button>
+
+          <button class="quick-action"
+            onclick="exportCSV()">
+            <span class="quick-icon green">↓</span>
+            <span>
+              <strong>Export Data</strong>
+              <small>Unduh riwayat CSV</small>
+            </span>
+            <b>→</b>
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Recent Activity</h3>
+            <p>Pemindaian terakhir.</p>
+          </div>
+
+          <button class="text-btn"
+            onclick="showPage('activity')">
+            View All →
+          </button>
+        </div>
+
+        <div id="recentList" class="activity-list">
+          <div class="empty-state">Belum ada aktivitas.</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SCANNER -->
+    <section id="page-scanner" class="page">
+
+      <div class="scanner-layout">
+
+        <div class="panel scanner-panel">
+
+          <div class="panel-heading">
+            <div>
+              <h3>Live QR Scanner</h3>
+              <p>Arahkan kamera ke QR Code.</p>
+            </div>
+
+            <span id="cameraStatus" class="live-tag">
+              CAMERA OFF
+            </span>
+          </div>
+
+          <div class="camera-box">
+            <div id="reader"></div>
+
+            <div id="cameraPlaceholder">
+              <div class="camera-placeholder-icon">⌗</div>
+              <strong>Camera is ready</strong>
+              <small>Tekan tombol mulai untuk membuka kamera.</small>
+            </div>
+          </div>
+
+          <div class="scanner-controls">
+
+            <button class="primary-btn"
+              id="startCameraBtn"
+              onclick="startScanner()">
+              START CAMERA
+            </button>
+
+            <button class="secondary-btn"
+              onclick="switchCamera()">
+              SWITCH CAMERA
+            </button>
+
+            <button class="danger-btn"
+              onclick="stopScanner()">
+              STOP
+            </button>
+
+          </div>
+
+          <input id="imageInput"
+            type="file"
+            accept="image/*"
+            hidden
+            onchange="scanImage(event)">
+
+          <button class="secondary-btn full"
+            onclick="document.getElementById('imageInput').click()">
+            ↑ SCAN FROM IMAGE
+          </button>
+
+        </div>
+
+        <div class="panel result-panel">
+
+          <div class="panel-heading">
+            <div>
+              <h3>Scan Result</h3>
+              <p>Informasi QR yang berhasil dibaca.</p>
+            </div>
+          </div>
+
+          <div id="scanResult" class="scan-result">
+            <div class="empty-state">
+              <div class="empty-symbol">⌗</div>
+              Hasil pemindaian akan tampil di sini.
+            </div>
+          </div>
+
+          <button class="secondary-btn full"
+            onclick="copyResult()">
+            COPY RESULT
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ACTIVITY -->
+    <section id="page-activity" class="page">
+
+      <div class="panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Scan History</h3>
+            <p>Semua data pemindaian tersimpan.</p>
+          </div>
+
+          <button class="secondary-btn"
+            onclick="loadHistory()">
+            ↻ Refresh
+          </button>
+        </div>
+
+        <input id="searchHistory"
+          class="field search-field"
+          placeholder="⌕ Cari isi QR, ID, atau jenis..."
+          oninput="renderHistory()">
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SCAN ID</th>
+                <th>CONTENT</th>
+                <th>TYPE</th>
+                <th>TIME</th>
+              </tr>
+            </thead>
+
+            <tbody id="historyTable">
+              <tr>
+                <td colspan="4">Belum ada data.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <button class="secondary-btn full"
+          onclick="exportCSV()">
+          ↓ EXPORT CSV
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="page-analytics" class="page">
+
+      <div class="panel chart-panel">
+        <h3>Analytics Overview</h3>
+        <p>Distribusi jenis QR Code yang berhasil dibaca.</p>
+        <div class="large-chart">
+          <canvas id="typeChart"></canvas>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">URL</div>
+          <div class="stat-value" id="analyticsUrl">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">TEXT</div>
+          <div class="stat-value" id="analyticsText">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">CONTACT</div>
+          <div class="stat-value" id="analyticsContact">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">OTHER</div>
+          <div class="stat-value" id="analyticsOther">0</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- PROFILE -->
+    <section id="page-profile" class="page">
+
+      <div class="panel profile-panel">
+        <div class="profile-avatar">A</div>
+        <h2>Administrator</h2>
+        <span class="live-tag">VERIFIED ADMIN</span>
+        <p class="muted">admin@qrverse.local</p>
+        <p>Administrator QRVERSE Platform</p>
+      </div>
+
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="page-settings" class="page">
+
+      <div class="panel">
+        <h3>Application Settings</h3>
+        <p class="muted">
+          Informasi konfigurasi aplikasi QRVERSE.
+        </p>
+
+        <div class="setting-row">
+          <span>Application</span>
+          <strong>QRVERSE</strong>
+        </div>
+
+        <div class="setting-row">
+          <span>Version</span>
+          <strong>1.0.0</strong>
+        </div>
+
+        <div class="setting-row">
+          <span>Backend</span>
+          <strong id="backendStatus">Checking...</strong>
+        </div>
+
+        <div class="setting-row">
+          <span>Database</span>
+          <strong>Google Spreadsheet</strong>
+        </div>
+
+        <button class="danger-btn full"
+          onclick="logoutAdmin()">
+          LOG OUT
+        </button>
+      </div>
+
+    </section>
+
+    <footer class="app-footer">
+      QRVERSE © 2026 • ADVANCED DIGITAL SCANNING PLATFORM
+    </footer>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav">
+
+    <button class="bottom-link active" data-page="home">
+      <span>⌂</span><small>Home</small>
+    </button>
+
+    <button class="bottom-link" data-page="scanner">
+      <span>⌗</span><small>Scan</small>
+    </button>
+
+    <button class="bottom-link" data-page="activity">
+      <span>◷</span><small>Activity</small>
+    </button>
+
+    <button class="bottom-link" data-page="analytics">
+      <span>▥</span><small>Stats</small>
+    </button>
+
+    <button class="bottom-link" data-page="profile">
+      <span>◎</span><small>Profile</small>
+    </button>
+
+  </nav>
+
+</div>
+
+<!-- BACKEND COMMUNICATION -->
+<iframe
+  id="apiFrame"
+  name="apiFrame"
+  title="Backend communication"
+  hidden>
+</iframe>
+
+<form id="apiForm"
+  method="POST"
+  target="apiFrame"
+  hidden>
+
+  <input name="action" id="apiAction">
+  <input name="username" id="apiUsername">
+  <input name="password" id="apiPassword">
+  <input name="token" id="apiToken">
+  <input name="data" id="apiData">
+  <input name="requestId" id="apiRequestId">
+
+</form>
+
+<script src="script.js"></script>
+
+</body>
+</html>
