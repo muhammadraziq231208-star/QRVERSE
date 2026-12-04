@@ -976,16 +976,27 @@ function showToast(message) {
  * EVENT LISTENERS
  *******************************************************/
 
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.page);
-  });
-});
+window.addEventListener("message", function(event) {
+  const trustedOrigin =
+    /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/i
+      .test(event.origin);
 
-window.addEventListener("pagehide", () => {
-  if (scanner && scanning) {
-    scanner.stop().catch(() => {});
+  if (!trustedOrigin) return;
+
+  const message = event.data;
+
+  if (!message || !pendingRequest) return;
+  if (message.requestId !== pendingRequest.id) return;
+
+  const request = pendingRequest;
+  pendingRequest = null;
+
+  clearTimeout(request.timeout);
+
+  if (!message.result) {
+    request.reject(new Error("Respons backend tidak valid."));
+    return;
   }
-});
 
-window.addEventListener("load", initializeApp);
+  request.resolve(message.result);
+});
